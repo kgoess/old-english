@@ -42,6 +42,46 @@
     ["þiestru", "darkness"],
     ["þolian", "uffer, endure; put up with, tolerate; miss"]
   ],
+  "20": [
+      ["abisgian", "troubled (by), worried (about)"],
+      ["acwellan", "kill, destroy"],
+      ["æþele", "noble"],
+      ["afyrhtan", "make afraid"],
+      ["aliefan", "allow, grant; be permitted"],
+      ["ansien", "face"],
+      ["arcebiscop", "archbishop"],
+      ["awritan", "describe; write down; write"],
+      ["beseon", "look; go to see, visit"],
+      ["deman", "judge; deem, think, consider"],
+      ["dierling", "favourite (a person)"],
+      ["eard", "land, country; home"],
+      ["earnostlice", "earnestly, truly; therefor"],
+      ["fordeman", "condemn"],
+      ["frecedness", "danger"],
+      ["fremman", "perform, carry out, do"],
+      ["furþor", "further; forwards"],
+      ["gelæstan", "follow; perform, carry out"],
+      ["gelica", "equal"],
+      ["gemot", "meeting"],
+      ["geomrian", "mourn, complain"],
+      ["gesibbsum", "peaceful"],
+      ["gieman", "care for; heed; observe"],
+      ["gram", "fierce, angry"],
+      ["hete", "hate"],
+      ["ierre", "anger"],
+      ["lencten", "spring; Lent"],
+      ["leornung-cnight", "pupil, disciple"],
+      ["lust", "pleasure, desire; lust"],
+      ["mihtig", "powerful, mighty"],
+      ["ongemang", "among"],
+      ["seldan", "seldom"],
+      ["spedig", "prosperous; wealthy; powerful"],
+      ["sweotol", "clear, distinct"],
+      ["ungemetlice", "excessively, too"],
+      ["unright", "wrong, unuust; illegal"],
+      ["utian", "expel"],
+      ["wice", "week"]
+  ],
   "21": [
       ["adun", "downwards"],
       ["bebeodan", "command"],
@@ -114,10 +154,3 @@
     ["þyslic", "such a"]
   ]
 }
-    ["forwiernan", "prohibit, deny; prevent"],
-    ["forniman", "consume"],
-    ["geþreatian", "threaten; oppress"],
-    ["geswencan", "mistreat; cause distress"],
-
-
-
