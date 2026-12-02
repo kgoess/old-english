@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Old English Drill</title>
+<style>
+  @font-face {
+    font-family: "Junicode";
+    src: url("/fonts/JunicodeVFsubset.woff2") format("woff2");
+    font-weight: 300 700;
+    font-display: swap;
+  }
+  :root {
+    --bg: #fbf8f1; --fg: #222; --muted: #777; --line: #d8d2c4; --panel: #fffdf8;
+    --accent: #7a4a1c; --accent-fg: #fff;
+    --good: #2f6b2f; --good-bg: #e6f1e1; --bad: #a23a2a; --bad-bg: #f7e3dd;
+    --warn: #8a6a12; --warn-bg: #f6eed4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1b19; --fg: #eee; --muted: #999; --line: #444; --panel: #252320;
+      --accent: #d9a066; --accent-fg: #1c1b19;
+      --good: #8fcf86; --good-bg: #22301f; --bad: #f09a88; --bad-bg: #3a2420;
+      --warn: #e6c86e; --warn-bg: #352d17;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1c1b19; --fg: #eee; --muted: #999; --line: #444; --panel: #252320;
+    --accent: #d9a066; --accent-fg: #1c1b19;
+    --good: #8fcf86; --good-bg: #22301f; --bad: #f09a88; --bad-bg: #3a2420;
+    --warn: #e6c86e; --warn-bg: #352d17;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 16px 40px; background: var(--bg); color: var(--fg);
+    font-family: system-ui, sans-serif; font-size: 16px; line-height: 1.4;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-family: "Junicode", serif; font-weight: 500; font-size: 30px; margin: 0 0 12px; }
+  .oe { font-family: "Junicode", serif; font-feature-settings: "ss02", "ss08"; }
+  .jn { font-family: "Junicode", serif; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+
+  details.settings {
+    border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+    padding: 10px 14px; margin-bottom: 16px;
+  }
+  details.settings summary { cursor: pointer; font-weight: 600; }
+  .row { margin: 12px 0 4px; }
+  .row > .lbl { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border: 1px solid var(--line); border-radius: 999px; font-size: 14px; cursor: pointer;
+    user-select: none;
+  }
+  .chip input { margin: 0; accent-color: var(--accent); }
+  .chip:has(input:checked) { border-color: var(--accent); }
+  .linkbtn { background: none; border: none; color: var(--accent); cursor: pointer; padding: 0 4px; font: inherit; font-size: 13px; }
+
+  button.btn {
+    font: inherit; font-size: 15px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--fg);
+  }
+  button.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button.btn:disabled { opacity: .45; cursor: default; }
+
+  .card {
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+    padding: 18px 18px 16px;
+  }
+  #dirLabel { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  #prompt { font-size: 44px; line-height: 1.2; margin: 6px 0 2px; overflow-wrap: anywhere; }
+  #prompt.en { font-size: 32px; }
+  #meta { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+
+  #answer {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+  }
+  #answer:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  #answer[readonly] { opacity: .7; }
+  .oekeys { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  .oekeys button {
+    font-family: "Junicode", serif; font-size: 20px; width: 40px; height: 36px; border-radius: 6px;
+    border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer;
+  }
+  #mirror {
+    font-size: 38px; line-height: 1.25; min-height: 1.4em; margin: 10px 0 4px;
+    overflow-wrap: anywhere; border-bottom: 1px dashed var(--line); padding-bottom: 6px;
+  }
+  #mirror:empty::before { content: attr(data-placeholder); color: var(--muted); opacity: .5; }
+  #hint { font-size: 30px; letter-spacing: .08em; min-height: 1.3em; margin: 4px 0; color: var(--warn); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+  #feedback { margin-top: 14px; border-radius: 8px; padding: 12px 14px; display: none; }
+  #feedback.good { display: block; background: var(--good-bg); }
+  #feedback.bad { display: block; background: var(--bad-bg); }
+  #feedback.warn { display: block; background: var(--warn-bg); }
+  #feedback .verdict { font-weight: 600; }
+  #feedback.good .verdict { color: var(--good); }
+  #feedback.bad .verdict { color: var(--bad); }
+  #feedback.warn .verdict { color: var(--warn); }
+  #feedback .ans { font-size: 32px; line-height: 1.2; margin: 4px 0; }
+  #feedback .gloss { font-size: 20px; }
+  #feedback .actions { margin-top: 10px; }
+
+  .stats { margin-top: 18px; font-size: 14px; color: var(--muted); }
+  .bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--line); margin: 6px 0 10px; }
+  .bar span { display: block; height: 100%; }
+  .trouble { list-style: none; padding: 0; margin: 6px 0; }
+  .trouble li { padding: 3px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: baseline; }
+  .trouble .w { font-size: 20px; color: var(--fg); min-width: 7em; }
+  .trouble .n { margin-left: auto; white-space: nowrap; }
+  kbd { font-family: inherit; font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+  #loadMsg { padding: 12px 14px; border-radius: 8px; background: var(--bad-bg); margin-bottom: 14px; display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="oe">Ealdenglisc word-drill</h1>
+
+  <div id="loadMsg"></div>
+
+  <details class="settings" id="settings" open>
+    <summary>Chapters &amp; settings</summary>
+    <div class="row">
+      <div class="lbl">Chapters
+        <button class="linkbtn" id="chAll" type="button">all</button>·<button class="linkbtn" id="chNone" type="button">none</button>
+      </div>
+      <div class="chips" id="chapters"><span class="muted small">Loading vocabulary…</span></div>
+    </div>
+    <div class="row">
+      <div class="lbl">Prompt me with</div>
+      <div class="chips" id="dirs">
+        <label class="chip"><input type="radio" name="dir" value="oe2en"> Old English → answer in Modern English</label>
+        <label class="chip"><input type="radio" name="dir" value="en2oe"> Modern English → answer in Old English</label>
+        <label class="chip"><input type="radio" name="dir" value="mixed"> Both, mixed</label>
+      </div>
+    </div>
+    <div class="row small muted">
+      Vocabulary file: <span id="srcName">oe-vocab.json</span> ·
+      <label class="linkbtn" style="padding:0">load another…<input type="file" id="file" accept=".json,application/json" hidden></label>
+      · <button class="linkbtn" id="reset" type="button">reset progress</button>
+    </div>
+  </details>
+
+  <section class="card" id="card">
+    <div id="dirLabel"></div>
+    <div id="prompt" class="oe"></div>
+    <div id="meta"></div>
+
+    <input id="answer" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type your answer…">
+    <div class="oekeys" id="oekeys">
+      <button type="button" data-ch="æ">æ</button>
+      <button type="button" data-ch="þ">þ</button>
+      <button type="button" data-ch="ð">ð</button>
+      <button type="button" data-ch="ƿ">ƿ</button>
+      <span class="small muted">&nbsp;or type ae, th, w</span>
+    </div>
+    <div id="mirror" class="oe" data-placeholder=""></div>
+    <div id="hint" class="oe"></div>
+
+    <div class="actions" id="askActions">
+      <button class="btn primary" id="check" type="button">Check <span class="small">(Enter)</span></button>
+      <button class="btn" id="hintBtn" type="button">Hint <span class="small">(Alt+H)</span></button>
+      <button class="btn" id="giveUp" type="button">Show answer</button>
+    </div>
+
+    <div id="feedback">
+      <div class="verdict" id="verdict"></div>
+      <div id="fbBody"></div>
+      <div class="actions">
+        <button class="btn primary" id="next" type="button">Next <span class="small">(Enter)</span></button>
+        <button class="btn" id="override" type="button">I was right</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats" id="stats"></section>
+</main>
+
+<script>
+(() => {
+  const STORE = 'oeDrill.v1';
+  const $ = id => document.getElementById(id);
+  const el = {
+    chapters: $('chapters'), prompt: $('prompt'), dirLabel: $('dirLabel'), meta: $('meta'),
+    answer: $('answer'), mirror: $('mirror'), hint: $('hint'), oekeys: $('oekeys'),
+    check: $('check'), hintBtn: $('hintBtn'), giveUp: $('giveUp'), askActions: $('askActions'),
+    feedback: $('feedback'), verdict: $('verdict'), fbBody: $('fbBody'), next: $('next'),
+    override: $('override'), stats: $('stats'), loadMsg: $('loadMsg'), srcName: $('srcName'),
+  };
+
+  // ---------- persistence ----------
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE));
+      if (s && s.cards) return s;
+    } catch (e) {}
+    return { turn: 0, cards: {}, chapters: null, dir: 'oe2en' };
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  let state = loadState();
+
+  // ---------- vocab ----------
+  let vocab = null;          // { "10": [[oe, gloss], ...], ... }
+  let glossToOE = new Map(); // normalized gloss -> [oe, ...]  (for en→oe answers)
+  let deck = [];
+  let current = null, lastOE = null;
+  let hints = 0, graded = false, undo = null;
+  const session = { right: 0, total: 0 };
+
+  const chapterKeys = () => Object.keys(vocab).sort((a, b) => (parseFloat(a) - parseFloat(b)) || a.localeCompare(b));
+
+  function setVocab(data, name) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('expected an object of chapters');
+    for (const [ch, list] of Object.entries(data)) {
+      if (!Array.isArray(list) || !list.every(p => Array.isArray(p) && typeof p[0] === 'string' && typeof p[1] === 'string'))
+        throw new Error(`chapter ${ch} should be a list of ["oe", "english"] pairs`);
+    }
+    vocab = data;
+    el.loadMsg.style.display = 'none';
+    if (name) el.srcName.textContent = name;
+    glossToOE = new Map();
+    for (const ch of Object.keys(vocab)) for (const [oe, gloss] of vocab[ch]) {
+      const k = normEn(gloss);
+      if (!glossToOE.has(k)) glossToOE.set(k, []);
+      if (!glossToOE.get(k).includes(oe)) glossToOE.get(k).push(oe);
+    }
+    const keys = chapterKeys();
+    if (!state.chapters) state.chapters = keys.slice();
+    state.chapters = state.chapters.filter(c => keys.includes(c));
+    renderChapters();
+    rebuild();
+  }
+
+  function showLoadError(msg) {
+    el.loadMsg.style.display = 'block';
+    el.loadMsg.innerHTML = '';
+    el.loadMsg.append(msg + ' — use “load another…” in the settings to pick the JSON file.');
+    el.chapters.innerHTML = '<span class="muted small">No vocabulary loaded.</span>';
+  }
+
+  const src = new URLSearchParams(location.search).get('vocab') || 'oe-vocab.json';
+  el.srcName.textContent = src;
+  fetch(src, { cache: 'no-cache' })
+    .then(r => { if (!r.ok) throw new Error(`${r.status} ${r.statusText}`); return r.json(); })
+    .then(d => setVocab(d))
+    .catch(e => showLoadError(`Couldn’t load ${src} (${e.message})`));
+
+  $('file').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(t => setVocab(JSON.parse(t), f.name)).catch(err => showLoadError(`Couldn’t read ${f.name} (${err.message})`));
+  });
+
+  // ---------- settings UI ----------
+  function renderChapters() {
+    el.chapters.innerHTML = '';
+    for (const ch of chapterKeys()) {
+      const lab = document.createElement('label');
+      lab.className = 'chip';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.value = ch; cb.checked = state.chapters.includes(ch);
+      cb.addEventListener('change', () => {
+        state.chapters = [...el.chapters.querySelectorAll('input:checked')].map(i => i.value);
+        save(); rebuild();
+      });
+      lab.append(cb, ` Ch. ${ch} `);
+      const n = document.createElement('span'); n.className = 'muted small'; n.textContent = `(${vocab[ch].length})`;
+      lab.append(n);
+      el.chapters.append(lab);
+    }
+  }
+  function setAll(on) {
+    if (!vocab) return;
+    state.chapters = on ? chapterKeys() : [];
+    renderChapters(); save(); rebuild();
+  }
+  $('chAll').onclick = () => setAll(true);
+  $('chNone').onclick = () => setAll(false);
+
+  for (const r of document.querySelectorAll('input[name=dir]')) {
+    r.checked = r.value === state.dir;
+    r.addEventListener('change', () => { state.dir = r.value; save(); rebuild(); });
+  }
+  $('reset').onclick = () => {
+    if (!confirm('Forget all progress (which words you know and which you miss)?')) return;
+    state.cards = {}; state.turn = 0; session.right = session.total = 0; save(); rebuild();
+  };
+
+  // ---------- matching ----------
+  const stripMarks = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+  // Old English: þ/ð interchangeable; macrons/accents ignored; ae/th/w accepted for æ/þ/ƿ.
+  const foldOE = s => stripMarks(s).toLowerCase()
+    .replace(/[ðþ]/g, 'th').replace(/æ/g, 'ae').replace(/ƿ/g, 'w').replace(/ȝ/g, 'g')
+    .replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+  const exactOE = s => s.normalize('NFC').toLowerCase().replace(/ð/g, 'þ').replace(/\s+/g, ' ').trim();
+
+  // "(ge)hieran, hyran" -> ["gehieran", "hieran", "hyran"]
+  function oeAlts(word) {
+    const out = [];
+    for (const part of word.split(/\s*[,;\/]\s*/)) {
+      if (!part.trim()) continue;
+      out.push(part.replace(/[()]/g, '').trim());
+      const without = part.replace(/\([^)]*\)/g, '').trim();
+      if (without && !out.includes(without)) out.push(without);
+    }
+    return out;
+  }
+
+  const normEn = s => stripMarks(s).toLowerCase()
+    .replace(/\([^)]*\)/g, ' ').replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/^(to|a|an|the) /, '');
+
+  function enAlts(gloss) {
+    const set = new Set();
+    for (const p of gloss.split(/[;,]/)) {
+      const a = normEn(p), b = normEn(p.replace(/[()]/g, ''));
+      if (a) set.add(a); if (b) set.add(b);
+    }
+    set.add(normEn(gloss));
+    return [...set];
+  }
+
+  function lev(a, b) {
+    const m = a.length, n = b.length;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++)
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[n];
+  }
+
+  // returns { ok, note }
+  function judge(card, typed) {
+    if (card.dir === 'oe2en') {
+      const alts = enAlts(card.gloss);
+      const pieces = [normEn(typed), ...typed.split(/[;,]|\bor\b/).map(normEn)].filter(Boolean);
+      if (pieces.some(p => alts.includes(p))) return { ok: true };
+      for (const p of pieces) for (const a of alts)
+        if (a.length >= 5 && lev(p, a) <= 1) return { ok: true, note: `Close enough — “${a}”.` };
+      return { ok: false };
+    } else {
+      const targets = (glossToOE.get(normEn(card.gloss)) || [card.oe]).flatMap(oeAlts);
+      const t = exactOE(typed);
+      if (targets.some(w => exactOE(w) === t)) return { ok: true };
+      if (targets.some(w => foldOE(w) === foldOE(typed) && foldOE(typed))) {
+        const w = targets.find(w => foldOE(w) === foldOE(typed));
+        return { ok: true, note: `Spelled <span class="oe">${esc(w)}</span>.` };
+      }
+      return { ok: false };
+    }
+  }
+
+  // ---------- scheduling ----------
+  // Time is measured in "turns" (answered cards). A miss comes back in ~3 turns and
+  // keeps coming back that quickly until answered right; each right answer then
+  // doubles the gap: 6, 12, 24, 48, 96… turns.
+  const gap = level => 3 * 2 ** level;
+  const jitter = n => n + Math.floor(Math.random() * Math.max(1, Math.round(n / 4)));
+  const cs = c => state.cards[c.key];
+
+  function rebuild() {
+    deck = [];
+    if (vocab) {
+      const dirs = state.dir === 'mixed' ? ['oe2en', 'en2oe'] : [state.dir];
+      for (const ch of state.chapters) for (const [oe, gloss] of vocab[ch] || [])
+        for (const dir of dirs) deck.push({ key: `${dir}|${oe}|${gloss}`, dir, oe, gloss, ch });
+    }
+    if (!graded) nextCard();
+    renderStats();
+  }
+
+  function pickNext() {
+    if (!deck.length) return null;
+    const t = state.turn;
+    let pool = deck.filter(c => c.oe !== lastOE);
+    if (!pool.length) pool = deck;
+    const due = pool.filter(c => cs(c) && cs(c).due <= t);
+    if (due.length) {
+      due.sort((a, b) => (cs(a).due - cs(b).due) || (cs(a).level - cs(b).level));
+      return due[0];
+    }
+    const fresh = pool.filter(c => !cs(c));
+    if (fresh.length) return fresh[Math.floor(Math.random() * fresh.length)];
+    // everything seen and nothing due: pull the soonest-due card forward
+    return pool.slice().sort((a, b) => (cs(a).due - cs(b).due) || (cs(a).level - cs(b).level))[0];
+  }
+
+  // outcome: 'right' | 'shaky' (right with a few hints) | 'helped' (right with lots of hints) | 'wrong'
+  function schedule(card, outcome) {
+    state.turn++;
+    const t = state.turn;
+    const isNew = !state.cards[card.key];
+    const s = state.cards[card.key] || { level: 0, due: 0, seen: 0, miss: 0, right: 0 };
+    s.seen++;
+    if (outcome === 'wrong' || outcome === 'helped') {
+      if (outcome === 'wrong') s.miss++;
+      s.level = 0;
+      s.due = t + 2 + Math.floor(Math.random() * 2);
+    } else if (outcome === 'shaky') {
+      s.right++;
+      s.due = t + 4;
+    } else {
+      s.right++;
+      s.level = Math.min(isNew ? 2 : s.level + 1, 12);
+      s.due = t + jitter(gap(s.level));
+    }
+    state.cards[card.key] = s;
+    save();
+  }
+
+  // ---------- drill flow ----------
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const answerIsOE = () => current && current.dir === 'en2oe';
+
+  function hintTarget(card) {
+    if (card.dir === 'en2oe') return oeAlts(card.oe)[0] || card.oe;
+    const first = card.gloss.split(/[;,]/)[0].replace(/\([^)]*\)/g, '').trim();
+    return first || card.gloss;
+  }
+  const letterCount = s => [...s].filter(c => /\p{L}/u.test(c)).length;
+
+  function renderHint() {
+    if (!current || !hints) { el.hint.textContent = ''; return; }
+    const target = hintTarget(current);
+    let shown = 0, out = '';
+    for (const c of target) {
+      if (/\p{L}/u.test(c)) { out += shown < hints ? c : '_'; shown++; }
+      else out += c;
+    }
+    el.hint.textContent = out;
+    el.hint.className = answerIsOE() ? 'oe' : 'jn';
+    el.hintBtn.disabled = hints >= letterCount(target);
+  }
+
+  function nextCard() {
+    graded = false; hints = 0; undo = null;
+    current = pickNext();
+    el.feedback.className = '';
+    el.askActions.style.display = '';
+    el.answer.value = ''; el.answer.readOnly = false;
+    el.mirror.textContent = '';
+    renderHint();
+    if (!current) {
+      el.dirLabel.textContent = '';
+      el.prompt.className = 'jn en';
+      el.prompt.textContent = vocab ? 'Pick at least one chapter.' : '';
+      el.meta.textContent = '';
+      el.answer.disabled = true; el.check.disabled = el.hintBtn.disabled = el.giveUp.disabled = true;
+      el.oekeys.style.display = 'none';
+      return;
+    }
+    el.answer.disabled = false; el.check.disabled = el.giveUp.disabled = false; el.hintBtn.disabled = false;
+    const s = cs(current);
+    const status = !s ? 'new word' : s.miss && s.level === 0 ? `missed ${s.miss}×` : `seen ${s.seen}×`;
+    el.meta.textContent = `Chapter ${current.ch} · ${status}`;
+    if (current.dir === 'oe2en') {
+      el.dirLabel.textContent = 'Old English → Modern English';
+      el.prompt.className = 'oe';
+      el.prompt.textContent = current.oe;
+      el.mirror.className = 'jn';
+      el.mirror.dataset.placeholder = 'meaning…';
+      el.oekeys.style.display = 'none';
+      el.answer.placeholder = 'Modern English meaning…';
+    } else {
+      el.dirLabel.textContent = 'Modern English → Old English';
+      el.prompt.className = 'jn en';
+      el.prompt.textContent = current.gloss;
+      el.mirror.className = 'oe';
+      el.mirror.dataset.placeholder = 'ƿord…';
+      el.oekeys.style.display = '';
+      el.answer.placeholder = 'Old English word…';
+    }
+    lastOE = current.oe;
+    el.answer.focus();
+    renderStats();
+  }
+
+  function showFeedback(kind, verdict, extraNote) {
+    graded = true;
+    el.answer.readOnly = true;
+    el.askActions.style.display = 'none';
+    el.feedback.className = kind;
+    el.verdict.innerHTML = verdict;
+    const c = current;
+    let body = `<div class="ans oe">${esc(c.oe)}</div><div class="gloss jn">${esc(c.gloss)}</div>`;
+    if (c.dir === 'en2oe') {
+      const others = (glossToOE.get(normEn(c.gloss)) || []).filter(w => w !== c.oe);
+      if (others.length) body += `<div class="small muted">Also: <span class="oe">${others.map(esc).join(', ')}</span></div>`;
+    }
+    if (extraNote) body += `<div class="small" style="margin-top:6px">${extraNote}</div>`;
+    el.fbBody.innerHTML = body;
+    el.override.style.display = kind === 'good' ? 'none' : '';
+    el.answer.focus({ preventScroll: true });
+    renderStats();
+  }
+
+  function grade(giveUp) {
+    if (!current || graded) return;
+    const typed = el.answer.value.trim();
+    if (!giveUp && !typed) return;
+    undo = { key: current.key, prev: state.cards[current.key] ? { ...state.cards[current.key] } : undefined, turn: state.turn };
+    const res = giveUp ? { ok: false } : judge(current, typed);
+    const needed = letterCount(hintTarget(current));
+    session.total++;
+    if (!res.ok) {
+      schedule(current, 'wrong');
+      showFeedback('bad', giveUp ? 'Here it is — it’ll come back in a few cards.' : '✗ Not quite — this one will come back soon.');
+    } else if (hints && hints >= Math.ceil(needed / 2)) {
+      schedule(current, 'helped');
+      showFeedback('warn', '✓ Right, with a lot of help — it’ll come back soon.', res.note);
+    } else if (hints) {
+      session.right++;
+      schedule(current, 'shaky');
+      showFeedback('warn', `✓ Right, with ${hints} hint${hints > 1 ? 's' : ''}.`, res.note);
+    } else {
+      session.right++;
+      schedule(current, 'right');
+      const s = cs(current);
+      showFeedback('good', '✓ Right!', [res.note, `<span class="muted">Next review in about ${s.due - state.turn} cards.</span>`].filter(Boolean).join(' '));
+    }
+  }
+
+  function overrideRight() {
+    if (!graded || !undo || undo.key !== current.key) return;
+    if (undo.prev) state.cards[undo.key] = undo.prev; else delete state.cards[undo.key];
+    state.turn = undo.turn;
+    session.right++;
+    schedule(current, hints ? 'shaky' : 'right');
+    undo = null;
+    const s = cs(current);
+    showFeedback('good', '✓ Counted as right.', `<span class="muted">Next review in about ${s.due - state.turn} cards.</span>`);
+  }
+
+  function hint() {
+    if (!current || graded) return;
+    const target = hintTarget(current);
+    if (hints < letterCount(target)) hints++;
+    renderHint();
+    el.answer.focus();
+  }
+
+  // ---------- events ----------
+  el.answer.addEventListener('input', () => { el.mirror.textContent = el.answer.value; });
+  el.answer.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); graded ? nextCard() : grade(false); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.altKey && e.code === 'KeyH') { e.preventDefault(); hint(); }
+    else if (e.key === 'Enter' && graded && e.target !== el.answer && e.target.tagName !== 'BUTTON') { e.preventDefault(); nextCard(); }
+  });
+  el.check.onclick = () => grade(false);
+  el.giveUp.onclick = () => grade(true);
+  el.hintBtn.onclick = hint;
+  el.next.onclick = nextCard;
+  el.override.onclick = overrideRight;
+  for (const b of el.oekeys.querySelectorAll('button')) {
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', () => {
+      if (el.answer.readOnly || el.answer.disabled) return;
+      const a = el.answer, s = a.selectionStart ?? a.value.length, en = a.selectionEnd ?? s;
+      a.value = a.value.slice(0, s) + b.dataset.ch + a.value.slice(en);
+      a.selectionStart = a.selectionEnd = s + b.dataset.ch.length;
+      a.dispatchEvent(new Event('input'));
+      a.focus();
+    });
+  }
+
+  // ---------- stats ----------
+  function renderStats() {
+    if (!deck.length) { el.stats.innerHTML = ''; return; }
+    let fresh = 0, learning = 0, known = 0;
+    for (const c of deck) {
+      const s = cs(c);
+      if (!s) fresh++; else if (s.level >= 3) known++; else learning++;
+    }
+    const pct = n => (100 * n / deck.length).toFixed(1) + '%';
+    const trouble = deck.filter(c => cs(c) && cs(c).miss > 0)
+      .sort((a, b) => (cs(b).miss - cs(a).miss) || (cs(a).level - cs(b).level))
+      .slice(0, 8);
+    const acc = session.total ? ` · this session ${session.right}/${session.total} right` : '';
+    let html = `<div>${deck.length} cards: <b style="color:var(--good)">${known} known</b> · <b style="color:var(--warn)">${learning} learning</b> · ${fresh} new${acc}</div>
+      <div class="bar"><span style="width:${pct(known)};background:var(--good)"></span><span style="width:${pct(learning)};background:var(--warn)"></span></div>`;
+    if (trouble.length) {
+      html += `<div>Trouble words</div><ul class="trouble">` + trouble.map(c => {
+        const s = cs(c);
+        const arrow = c.dir === 'oe2en' ? 'OE→E' : 'E→OE';
+        return `<li><span class="w oe">${esc(c.oe)}</span><span class="jn">${esc(c.gloss)}</span>
+          <span class="n">${arrow} · missed ${s.miss}× · ${s.level >= 3 ? 'now known' : s.level > 0 ? 'improving' : 'still learning'}</span></li>`;
+      }).join('') + `</ul>`;
+    }
+    el.stats.innerHTML = html;
+  }
+})();
+</script>
+</body>
+</html>
