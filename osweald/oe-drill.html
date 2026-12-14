@@ -37,7 +37,17 @@
     font-family: system-ui, sans-serif; font-size: 16px; line-height: 1.4;
   }
   main { max-width: 760px; margin: 0 auto; }
-  h1 { font-family: "Junicode", serif; font-weight: 500; font-size: 30px; margin: 0 0 12px; }
+  h1 { font-family: "Junicode", serif; font-weight: 500; font-size: 30px; margin: 0; }
+  .titlebar { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin: 0 0 12px; }
+  .fontbtn {
+    font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+  }
+  .fontbtn:hover { color: var(--fg); border-color: var(--accent); }
+  /* "Plain letters": drop Junicode and its insular forms everywhere */
+  html.plain h1, html.plain .oe, html.plain .jn, html.plain .oekeys button {
+    font-family: Georgia, "Times New Roman", serif; font-feature-settings: normal;
+  }
   .oe { font-family: "Junicode", serif; font-feature-settings: "ss02", "ss08"; }
   .jn { font-family: "Junicode", serif; }
   .muted { color: var(--muted); }
@@ -117,10 +127,14 @@
   kbd { font-family: inherit; font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
   #loadMsg { padding: 12px 14px; border-radius: 8px; background: var(--bad-bg); margin-bottom: 14px; display: none; }
 </style>
+<script>try { if (localStorage.getItem('oeFont') === 'plain') document.documentElement.classList.add('plain'); } catch (e) {}</script>
 </head>
 <body>
 <main>
-  <h1 class="oe">Ealdenglisc word-drill</h1>
+  <div class="titlebar">
+    <h1 class="oe">Ealdenglisc word-drill</h1>
+    <button class="fontbtn" id="fontToggle" type="button">Use plain letters</button>
+  </div>
 
   <div id="loadMsg"></div>
 
@@ -184,6 +198,20 @@
 
 <script>
 (() => {
+  // Junicode ⇄ plain letters (shared with the noun drill via the same localStorage key)
+  const fontBtn = document.getElementById('fontToggle');
+  const syncFontBtn = () => {
+    const plain = document.documentElement.classList.contains('plain');
+    fontBtn.textContent = plain ? 'Use Junicode' : 'Use plain letters';
+    fontBtn.setAttribute('aria-pressed', String(plain));
+  };
+  fontBtn.addEventListener('click', () => {
+    const plain = document.documentElement.classList.toggle('plain');
+    try { localStorage.setItem('oeFont', plain ? 'plain' : 'junicode'); } catch (e) {}
+    syncFontBtn();
+  });
+  syncFontBtn();
+
   const STORE = 'oeDrill.v1';
   const $ = id => document.getElementById(id);
   const el = {

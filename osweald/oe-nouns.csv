@@ -1,0 +1,101 @@
+# OE, MnE, Declension, Gender[, nom sg, acc sg, gen sg, dat sg, nom pl, acc pl, gen pl, dat pl]
+#
+# Regular strong and weak nouns need only the first four columns: the page
+# works out their forms. For an irregular noun (and every "misc" one), add all
+# eight forms after the gender. Use / between accepted alternatives (the first
+# is shown as the answer), and — for a form that doesn't exist (it won't be
+# drilled). A gloss containing commas can go in "double quotes".
+eorl, nobleman, strong, m
+stan, stone, strong, m
+sunu, son, strong, m, sunu, sunu, suna, suna, suna, suna, suna, sunum
+æþeling, prince; nobleman, strong, m
+beorn, warrior, strong, m
+deaþ, death, strong, m
+ende, edge, strong, m
+hlaford, lord, strong, m
+helm, helmet, strong, m
+beag, ring; torque, strong, m
+biscop, bishop, strong, m
+dæl, piece; part, strong, m
+feorh, life; spirit, strong, m
+rice, kingdom, strong, n
+deofol, devil, strong, n, deofol, deofol, deofles, deofle, deoflu/deoflas, deoflu/deoflas, deofla, deoflum
+folc, people, strong, n
+lif, life, strong, n
+scip, ship, strong, n, scip, scip, scipes, scipe, scipu, scipu, scipa, scipum
+land, land, strong, n
+wif, woman, strong, n
+guþ, battle, strong, f, guþ, guþe/guþ, guþe, guþe, guþa/guþe, guþa/guþe, guþa, guþum
+hild, battle, strong, f, hild, hilde/hild, hilde, hilde, hilda/hilde, hilda/hilde, hilda, hildum
+ecg, edge; sword, strong, f
+þearf, need, strong, f
+þeoden, ruler;king, strong, m, þeoden, þeoden, þeodnes, þeodne, þeodnas, þeodnas, þeodna, þeodnum
+leod, leader, strong, m
+wer, man, strong, m
+þegn, servant; retainer; nobleman, strong, m
+þing, thing, strong, n
+sweord, sword, strong, n
+treow, tree, strong, n, treow, treow, treowes, treowe, treow/treowu, treow/treowu, treowa, treowum
+bearn, child, strong, n
+wæter, water, strong, n, wæter, wæter, wæteres/wætres, wætere/wætre, wæter/wætru, wæter/wætru, wætera/wætra, wæterum/wætrum
+gear, year, strong, n
+giefu, gift, strong, f
+hand, hand, strong, f, hand, hand, handa, handa, handa, handa, handa, handum
+sorg,sorrow,strong,f
+nama, name, weak, m
+byrne, mail-coat, weak, f
+guma, man, weak, m
+eage, eye, weak, n
+tunge, tongue, weak, f
+eorþe, earth, weak, f
+mann, man, misc, m, mann/man, mann/man, mannes, menn/men, menn/men, menn/men, manna, mannum
+hnutu, nut, misc, f, hnutu, hnutu, hnute/hnyte, hnyte, hnyte, hnyte, hnuta, hnutum
+boc, book, misc, f, boc, boc, bec/boce, bec, bec, bec, boca, bocum
+engel, angel, misc, m, engel, engel, engles, engle, englas, englas, engla, englum
+heafod, head, misc, n, heafod, heafod, heafdes, heafde, heafdu/heafod, heafdu/heafod, heafda, heafdum
+sawol, soul, misc, f, sawol, sawle/sawol, sawle, sawle, sawla/sawle, sawla/sawle, sawla, sawlum
+dæg, day, misc, m, dæg, dæg, dæges, dæge, dagas, dagas, daga, dagum
+æsc, ash tree, misc, m, æsc, æsc, æsces, æsce, ascas/æscas, ascas/æscas, asca/æsca, ascum/æscum
+geat, gate, misc, n, geat, geat, geates, geate, gatu/geatu, gatu/geatu, gata/geata, gatum/geatum
+wealh, foreigner, misc, m, wealh, wealh, weales, weale, wealas, wealas, weala, wealum
+feoh, money, misc, n, feoh, feoh, feos, feo, —, —, —, —
+here, army, misc, m, here, here, heres/herges, here/herge, heras/hergas, heras/hergas, hera/herga, herum/hergum
+searu, skill, misc, n, searu, searu, searwes, searwe, searu, searu, searwa, searwum
+beadu, battle, misc, f, beadu, beadwe, beadwe, beadwe, beadwa/beadwe, beadwa/beadwe, beadwa, beadwum
+feond, enemy, misc, m, feond, feond, feondes, fiend/feonde, fiend/feondas, fiend/feondas, feonda, feondum
+
+# Added 2026-12-14; forms and genders checked against Wiktionary
+ceorl, freeman; man, strong, m
+cræft, skill; strength; power, strong, m
+flod, flood; tide; stream, strong, m
+hund, dog, strong, m
+maþm, treasure, strong, m
+medu, mead, strong, m
+mere, lake; pool; sea, strong, m
+wæstm, fruit, strong, m
+wudu, wood; forest, strong, m
+æcer, field, strong, m, æcer, æcer, æcres, æcre, æcras/æceras, æcras/æceras, æcra/æcera, æcrum/æcerum
+cynn, kind; family; kin, strong, n
+deor, wild animal; beast, strong, n
+fyr, fire, strong, n
+gafol, tribute; tax, strong, n
+spell, story, strong, n
+cicen, chicken, strong, n, cicen, cicen, cicenes, cicene, cicenu, cicenu, cicena, cicenum
+swefn, dream, strong, n, swefn, swefn, swefnes, swefne, swefnu, swefnu, swefna, swefnum
+bliss, joy; bliss, strong, f
+lufu, love, strong, f
+ceaster, fortress; town; city, strong, f, ceaster, ceastre, ceastre, ceastre, ceastra/ceastre, ceastra/ceastre, ceastra, ceastrum
+dæd, deed; action, strong, f, dæd, dæd/dæde, dæde, dæde, dæde/dæda, dæde/dæda, dæda, dædum
+lyft, air, strong, f, lyft, lyft/lyfte, lyfte, lyfte, lyfte/lyfta, lyfte/lyfta, lyfta, lyftum
+wyrd, fate; destiny, strong, f, wyrd, wyrd/wyrde, wyrde, wyrde, wyrde/wyrda, wyrde/wyrda, wyrda, wyrdum
+duru, door, strong, f, duru, duru, dura, dura, dura, dura, dura, durum
+mona, moon, weak, m
+cirice, church, weak, f
+fot, foot, misc, m, fot, fot, fotes, fet, fet, fet, fota, fotum
+toþ, tooth, misc, m, toþ, toþ, toþes, teþ, teþ, teþ, toþa, toþum
+fæder, father, misc, m, fæder, fæder, fæder/fæderes, fæder/fædere, fæderas, fæderas, fædera, fæderum
+broþor, brother, misc, m, broþor, broþor, broþor, breþer, broþor/broþru/broþra, broþor/broþru/broþra, broþra, broþrum
+dohtor, daughter, misc, f, dohtor, dohtor, dohtor, dehter, dohtor/dohtra/dohtru, dohtor/dohtra/dohtru, dohtra, dohtrum
+sweostor, sister, misc, f, sweostor, sweostor, sweostor, sweostor, sweostor/sweostra/sweostru, sweostor/sweostra/sweostru, sweostra, sweostrum
+burg, city; town; fortress, misc, f, burg, burg, byrg, byrg, byrg, byrg, burga, burgum
+æ, law, misc, f, æ, æ, æ, æ, æ, æ, æa, æwum

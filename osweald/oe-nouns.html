@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Old English Nouns</title>
+<style>
+  @font-face {
+    font-family: "Junicode";
+    src: url("/fonts/JunicodeVFsubset.woff2") format("woff2");
+    font-weight: 300 700;
+    font-display: swap;
+  }
+  :root {
+    --bg: #fbf8f1; --fg: #222; --muted: #777; --line: #d8d2c4; --panel: #fffdf8;
+    --accent: #7a4a1c; --accent-fg: #fff;
+    --good: #2f6b2f; --good-bg: #e6f1e1; --bad: #a23a2a; --bad-bg: #f7e3dd;
+    --warn: #8a6a12; --warn-bg: #f6eed4; --dem: #6b5a3e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1b19; --fg: #eee; --muted: #999; --line: #444; --panel: #252320;
+      --accent: #d9a066; --accent-fg: #1c1b19;
+      --good: #8fcf86; --good-bg: #22301f; --bad: #f09a88; --bad-bg: #3a2420;
+      --warn: #e6c86e; --warn-bg: #352d17; --dem: #c9b48e;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1c1b19; --fg: #eee; --muted: #999; --line: #444; --panel: #252320;
+    --accent: #d9a066; --accent-fg: #1c1b19;
+    --good: #8fcf86; --good-bg: #22301f; --bad: #f09a88; --bad-bg: #3a2420;
+    --warn: #e6c86e; --warn-bg: #352d17; --dem: #c9b48e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 16px 40px; background: var(--bg); color: var(--fg);
+    font-family: system-ui, sans-serif; font-size: 16px; line-height: 1.4;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-family: "Junicode", serif; font-weight: 500; font-size: 30px; margin: 0; }
+  .titlebar { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin: 0 0 12px; }
+  .fontbtn {
+    font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+  }
+  .fontbtn:hover { color: var(--fg); border-color: var(--accent); }
+  /* "Plain letters": drop Junicode and its insular forms everywhere */
+  html.plain h1, html.plain .oe, html.plain .jn, html.plain .oekeys button, html.plain .cell input {
+    font-family: Georgia, "Times New Roman", serif; font-feature-settings: normal;
+  }
+  .oe { font-family: "Junicode", serif; font-feature-settings: "ss02", "ss08"; }
+  .jn { font-family: "Junicode", serif; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+
+  details.settings {
+    border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+    padding: 10px 14px; margin-bottom: 16px;
+  }
+  details.settings summary { cursor: pointer; font-weight: 600; }
+  .row { margin: 12px 0 4px; }
+  .row > .lbl { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border: 1px solid var(--line); border-radius: 999px; font-size: 14px; cursor: pointer; user-select: none;
+  }
+  .chip input { margin: 0; accent-color: var(--accent); }
+  .chip:has(input:checked) { border-color: var(--accent); }
+  .linkbtn { background: none; border: none; color: var(--accent); cursor: pointer; padding: 0 4px; font: inherit; font-size: 13px; }
+  #warnings { font-size: 13px; color: var(--warn); margin-top: 8px; }
+  #warnings:empty { display: none; }
+
+  button.btn {
+    font: inherit; font-size: 15px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--fg);
+  }
+  button.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button.btn:disabled { opacity: .45; cursor: default; }
+
+  .card { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 18px; }
+  .head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  #noun { font-size: 44px; line-height: 1.15; }
+  #gloss { font-size: 22px; }
+  #tag { font-size: 13px; color: var(--muted); margin: 2px 0 14px; }
+
+  table.para { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .para th { font-size: 13px; font-weight: 600; color: var(--muted); text-align: left; padding: 4px 6px; }
+  .para th.case { width: 3.6em; }
+  .para td { padding: 5px 4px; vertical-align: top; border-top: 1px solid var(--line); }
+  .cell { display: flex; align-items: baseline; gap: 6px; }
+  .dem { color: var(--dem); font-size: 20px; min-width: 2.6em; text-align: right; white-space: nowrap; }
+  .cell input {
+    flex: 1; min-width: 0; font-family: "Junicode", serif; font-feature-settings: "ss02", "ss08";
+    font-size: 22px; padding: 4px 8px; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+  }
+  .cell input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .cell input:disabled { opacity: .4; }
+  td.ok input { border-color: var(--good); background: var(--good-bg); }
+  td.no input { border-color: var(--bad); background: var(--bad-bg); }
+  .key { font-size: 18px; min-height: 0; padding-left: calc(2.6em * 20 / 18 + 6px); }
+  td.ok .key { color: var(--good); }
+  td.no .key { color: var(--bad); }
+  .key:empty { display: none; }
+
+  .oekeys { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  .oekeys button {
+    font-family: "Junicode", serif; font-size: 20px; width: 40px; height: 36px; border-radius: 6px;
+    border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer;
+  }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  #result { font-weight: 600; }
+  #result.good { color: var(--good); } #result.bad { color: var(--bad); } #result.warn { color: var(--warn); }
+
+  .stats { margin-top: 18px; font-size: 14px; color: var(--muted); }
+  .bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--line); margin: 6px 0 10px; }
+  .bar span { display: block; height: 100%; }
+  .spots { list-style: none; padding: 0; margin: 6px 0; }
+  .spots li { padding: 3px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; }
+  .spots .n { margin-left: auto; white-space: nowrap; }
+  #loadMsg { padding: 12px 14px; border-radius: 8px; background: var(--bad-bg); margin-bottom: 14px; display: none; }
+
+  @media (max-width: 480px) {
+    #noun { font-size: 36px; }
+    .dem { font-size: 17px; min-width: 2.4em; }
+    .cell input { font-size: 19px; padding: 3px 6px; }
+    .para th.case { width: 2.9em; }
+    .key { padding-left: 0; font-size: 16px; }
+  }
+</style>
+<script>try { if (localStorage.getItem('oeFont') === 'plain') document.documentElement.classList.add('plain'); } catch (e) {}</script>
+</head>
+<body>
+<main>
+  <div class="titlebar">
+    <h1 class="oe">Ealdenglisc naman <span class="small muted" style="font-family:system-ui">— noun endings</span></h1>
+    <button class="fontbtn" id="fontToggle" type="button">Use plain letters</button>
+  </div>
+
+  <div id="loadMsg"></div>
+
+  <details class="settings" id="settings" open>
+    <summary>Which nouns &amp; settings</summary>
+    <div class="row">
+      <div class="lbl">Declension</div>
+      <div class="chips" id="decls"><span class="muted small">Loading nouns…</span></div>
+    </div>
+    <div class="row">
+      <div class="lbl">Gender</div>
+      <div class="chips" id="genders"></div>
+    </div>
+    <div class="row small muted" id="matchCount"></div>
+    <div class="row">
+      <div class="lbl">Demonstrative</div>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="dem" value="se"> <span class="oe">se</span> – that</label>
+        <label class="chip"><input type="radio" name="dem" value="thes"> <span class="oe">þes</span> – this</label>
+      </div>
+    </div>
+    <div class="row small muted">
+      Noun file: <span id="srcName">oe-nouns.csv</span> ·
+      <label class="linkbtn" style="padding:0">load another…<input type="file" id="file" accept=".csv,.txt,text/csv,text/plain" hidden></label>
+      · <button class="linkbtn" id="reset" type="button">reset progress</button>
+    </div>
+    <div id="warnings"></div>
+  </details>
+
+  <section class="card">
+    <div class="head"><div id="noun" class="oe"></div><div id="gloss" class="jn"></div></div>
+    <div id="tag"></div>
+    <table class="para">
+      <thead><tr><th class="case"></th><th>Singular</th><th>Plural</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="oekeys" id="oekeys">
+      <button type="button" data-ch="æ">æ</button>
+      <button type="button" data-ch="þ">þ</button>
+      <button type="button" data-ch="ð">ð</button>
+      <button type="button" data-ch="ƿ">ƿ</button>
+      <span class="small muted">&nbsp;or type ae, th, w · Enter moves down the column</span>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="check" type="button">Check</button>
+      <button class="btn" id="show" type="button">Show answers</button>
+      <button class="btn primary" id="next" type="button" hidden>Next noun <span class="small">(Enter)</span></button>
+      <span id="result"></span>
+    </div>
+  </section>
+
+  <section class="stats" id="stats"></section>
+</main>
+
+<script>
+(() => {
+  // Junicode ⇄ plain letters (shared with the vocab drill via the same localStorage key)
+  const fontBtn = document.getElementById('fontToggle');
+  const syncFontBtn = () => {
+    const plain = document.documentElement.classList.contains('plain');
+    fontBtn.textContent = plain ? 'Use Junicode' : 'Use plain letters';
+    fontBtn.setAttribute('aria-pressed', String(plain));
+  };
+  fontBtn.addEventListener('click', () => {
+    const plain = document.documentElement.classList.toggle('plain');
+    try { localStorage.setItem('oeFont', plain ? 'plain' : 'junicode'); } catch (e) {}
+    syncFontBtn();
+  });
+  syncFontBtn();
+
+  const STORE = 'oeNouns.v1';
+  const $ = id => document.getElementById(id);
+  const CASES = ['Nominative', 'Accusative', 'Genitive', 'Dative'];
+  const CASE_ABBR = ['Nom.', 'Acc.', 'Gen.', 'Dat.'];
+  const GENDERS = { m: 'masculine', n: 'neuter', f: 'feminine' };
+  const GENDER_IN = { m: 'm', masc: 'm', masculine: 'm', n: 'n', neut: 'n', neuter: 'n', f: 'f', fem: 'f', feminine: 'f' };
+
+  const DEM = {
+    se:   { m: ['se', 'þone', 'þæs', 'þæm'],       n: ['þæt', 'þæt', 'þæs', 'þæm'],
+            f: ['seo', 'þa', 'þære', 'þære'],      pl: ['þa', 'þa', 'þara', 'þæm'] },
+    thes: { m: ['þes', 'þisne', 'þisses', 'þissum'], n: ['þis', 'þis', 'þisses', 'þissum'],
+            f: ['þeos', 'þas', 'þisse', 'þisse'],  pl: ['þas', 'þas', 'þissa', 'þissum'] },
+  };
+
+  // Regular paradigms. Returns 8 forms (nom, acc, gen, dat singular, then plural) or null if the
+  // declension isn't one we can compute. Irregular nouns list their forms in the CSV instead.
+  function paradigm(oe, decl, g) {
+    const w = oe.toLowerCase();
+    if (decl === 'strong') {
+      if (g === 'm' || g === 'n') {
+        if (g === 'm' && w.endsWith('u')) { // u-stem (sunu type)
+          const s = w.slice(0, -1);
+          return [w, w, s + 'a', s + 'a', s + 'a', s + 'a', s + 'a', s + 'um'];
+        }
+        let s = w.endsWith('e') && w.length > 2 ? w.slice(0, -1) : w; // ende, rice
+        const v = /([lr]|[aeiouyæ])h$/.test(s) ? s.slice(0, -1) : s;  // feorh → feores
+        const plNA = g === 'm' ? v + 'as' : (w.endsWith('e') ? s + 'u' : w);
+        return [w, w, v + 'es', v + 'e', plNA, plNA, v + 'a', v + 'um'];
+      }
+      if (g === 'f') {
+        if (w.endsWith('u')) { // short stem: giefu
+          const s = w.slice(0, -1);
+          return [w, s + 'e', s + 'e', s + 'e', `${s}a/${s}e`, `${s}a/${s}e`, `${s}a/${s}ena`, s + 'um'];
+        }
+        return [w, w + 'e', w + 'e', w + 'e', `${w}a/${w}e`, `${w}a/${w}e`, `${w}a/${w}ena`, w + 'um'];
+      }
+    }
+    if (decl === 'weak') {
+      const s = /[ae]$/.test(w) ? w.slice(0, -1) : w;
+      const an = s + 'an';
+      return g === 'n'
+        ? [w, w, an, an, an, an, s + 'ena', s + 'um']
+        : [w, an, an, an, an, an, s + 'ena', s + 'um'];
+    }
+    return null;
+  }
+
+  // ---------- persistence ----------
+  function loadState() {
+    try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.cards) return s; } catch (e) {}
+    return { turn: 0, cards: {}, spots: {}, decls: null, genders: ['m', 'n', 'f'], dem: 'se' };
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  let state = loadState();
+  state.spots ||= {};
+
+  // ---------- parsing ----------
+  function splitCSV(line) {
+    const out = []; let cur = '', q = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { out.push(cur); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out.map(s => s.trim());
+  }
+
+  let nouns = [], warnings = [];
+  function parseNouns(text) {
+    const list = []; warnings = [];
+    const lines = text.split(/\r?\n/);
+    let firstContent = true;
+    lines.forEach((raw, i) => {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) return;
+      const f = splitCSV(line);
+      // Find the gender column (allows unquoted commas inside the gloss).
+      let gi = -1;
+      for (let j = 3; j < f.length; j++) if (GENDER_IN[f[j].toLowerCase()]) { gi = j; break; }
+      if (gi < 0) { if (!firstContent) warnings.push(`line ${i + 1}: couldn’t find a gender (m/n/f) — skipped`); firstContent = false; return; }
+      firstContent = false;
+      const oe = f[0].normalize('NFC'), decl = f[gi - 1].toLowerCase(), g = GENDER_IN[f[gi].toLowerCase()];
+      const gloss = f.slice(1, gi - 1).join(', ');
+      const over = f.slice(gi + 1, gi + 9);
+      const base = paradigm(oe, decl, g) || Array(8).fill('');
+      const forms = base.map((x, k) => (over[k] ? over[k].normalize('NFC') : x));
+      if (forms.some(x => !x)) {
+        warnings.push(`${oe}: no forms known for declension “${decl}” — add them as columns 5–12 to drill it`);
+        return;
+      }
+      list.push({ key: `${oe}|${decl}|${g}`, oe, gloss, decl, g, forms });
+    });
+    return list;
+  }
+
+  function setNouns(text, name) {
+    nouns = parseNouns(text);
+    if (!nouns.length) throw new Error('no usable nouns found');
+    $('loadMsg').style.display = 'none';
+    if (name) $('srcName').textContent = name;
+    $('warnings').textContent = warnings.join(' · ');
+    const decls = [...new Set(nouns.map(n => n.decl))];
+    if (!state.decls) state.decls = decls.slice();
+    renderFilters();
+    rebuild();
+  }
+  function showLoadError(msg) {
+    const m = $('loadMsg'); m.style.display = 'block';
+    m.textContent = msg + ' — use “load another…” in the settings to pick the CSV file.';
+    $('decls').innerHTML = '<span class="muted small">No nouns loaded.</span>';
+  }
+
+  const src = new URLSearchParams(location.search).get('nouns') || 'oe-nouns.csv';
+  $('srcName').textContent = src;
+  fetch(src, { cache: 'no-cache' })
+    .then(r => { if (!r.ok) throw new Error(`${r.status} ${r.statusText}`); return r.text(); })
+    .then(t => setNouns(t))
+    .catch(e => showLoadError(`Couldn’t load ${src} (${e.message})`));
+  $('file').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(t => setNouns(t, f.name)).catch(err => showLoadError(`Couldn’t read ${f.name} (${err.message})`));
+  });
+
+  // ---------- settings ----------
+  function chip(container, type, name, value, label, checked, onchange) {
+    const lab = document.createElement('label'); lab.className = 'chip';
+    const inp = document.createElement('input'); inp.type = type; inp.name = name; inp.value = value; inp.checked = checked;
+    inp.addEventListener('change', onchange);
+    lab.append(inp, ' ' + label);
+    container.append(lab);
+  }
+  function renderFilters() {
+    const dEl = $('decls'), gEl = $('genders');
+    dEl.innerHTML = ''; gEl.innerHTML = '';
+    const decls = [...new Set(nouns.map(n => n.decl))];
+    for (const d of decls) {
+      const count = nouns.filter(n => n.decl === d).length;
+      chip(dEl, 'checkbox', 'decl', d, `${d} (${count})`, state.decls.includes(d), () => {
+        state.decls = [...dEl.querySelectorAll('input:checked')].map(i => i.value); save(); rebuild();
+      });
+    }
+    for (const [g, label] of Object.entries(GENDERS)) {
+      const count = nouns.filter(n => n.g === g).length;
+      chip(gEl, 'checkbox', 'gender', g, `${label} (${count})`, state.genders.includes(g), () => {
+        state.genders = [...gEl.querySelectorAll('input:checked')].map(i => i.value); save(); rebuild();
+      });
+    }
+  }
+  for (const r of document.querySelectorAll('input[name=dem]')) {
+    r.checked = r.value === state.dem;
+    r.addEventListener('change', () => { state.dem = r.value; save(); renderDems(); });
+  }
+  $('reset').onclick = () => {
+    if (!confirm('Forget all progress and weak-spot statistics?')) return;
+    state.cards = {}; state.spots = {}; state.turn = 0; session.right = session.total = 0; save(); rebuild();
+  };
+
+  // ---------- matching ----------
+  const stripMarks = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const foldOE = s => stripMarks(s).toLowerCase()
+    .replace(/[ðþ]/g, 'th').replace(/æ/g, 'ae').replace(/ƿ/g, 'w').replace(/ȝ/g, 'g')
+    .replace(/[^a-z]/g, '');
+  const matches = (typed, form) => !!foldOE(typed) && form.split('/').some(a => foldOE(a) === foldOE(typed));
+
+  // ---------- scheduling (same scheme as the vocab drill, counted in nouns) ----------
+  const gap = level => 3 * 2 ** level;
+  const jitter = n => n + Math.floor(Math.random() * Math.max(1, Math.round(n / 4)));
+  const cs = c => state.cards[c.key];
+  let deck = [], current = null, lastKey = null, graded = false;
+  const session = { right: 0, total: 0 };
+
+  function rebuild() {
+    deck = nouns.filter(n => state.decls.includes(n.decl) && state.genders.includes(n.g));
+    $('matchCount').textContent = nouns.length ? `${deck.length} noun${deck.length === 1 ? '' : 's'} selected` : '';
+    if (!current || !deck.some(n => n.key === current.key) || !graded) nextNoun();
+    renderStats();
+  }
+
+  function pickNext() {
+    if (!deck.length) return null;
+    const t = state.turn;
+    let pool = deck.filter(c => c.key !== lastKey);
+    if (!pool.length) pool = deck;
+    const due = pool.filter(c => cs(c) && cs(c).due <= t);
+    if (due.length) return due.sort((a, b) => (cs(a).due - cs(b).due) || (cs(a).level - cs(b).level))[0];
+    const fresh = pool.filter(c => !cs(c));
+    if (fresh.length) return fresh[Math.floor(Math.random() * fresh.length)];
+    return pool.slice().sort((a, b) => (cs(a).due - cs(b).due) || (cs(a).level - cs(b).level))[0];
+  }
+
+  function schedule(card, outcome) {
+    state.turn++;
+    const t = state.turn, isNew = !state.cards[card.key];
+    const s = state.cards[card.key] || { level: 0, due: 0, seen: 0, miss: 0 };
+    s.seen++;
+    if (outcome === 'wrong') { s.miss++; s.level = 0; s.due = t + 2 + Math.floor(Math.random() * 2); }
+    else if (outcome === 'shaky') { s.due = t + 4; }
+    else { s.level = Math.min(isNew ? 2 : s.level + 1, 12); s.due = t + jitter(gap(s.level)); }
+    state.cards[card.key] = s;
+    save();
+  }
+
+  // ---------- table ----------
+  const cells = []; // cells[num][case] = { td, input, dem, key }
+  (function buildTable() {
+    const tbody = $('tbody');
+    for (let num = 0; num < 2; num++) cells.push([]);
+    for (let c = 0; c < 4; c++) {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th'); th.className = 'case'; th.textContent = CASE_ABBR[c]; th.title = CASES[c];
+      tr.append(th);
+      for (let num = 0; num < 2; num++) {
+        const td = document.createElement('td');
+        const cell = document.createElement('div'); cell.className = 'cell';
+        const dem = document.createElement('span'); dem.className = 'dem oe';
+        const input = document.createElement('input');
+        Object.assign(input, { type: 'text', autocomplete: 'off', spellcheck: false });
+        input.setAttribute('autocapitalize', 'off'); input.setAttribute('autocorrect', 'off');
+        input.setAttribute('aria-label', `${CASES[c]} ${num ? 'plural' : 'singular'}`);
+        const key = document.createElement('div'); key.className = 'key oe';
+        cell.append(dem, input); td.append(cell, key); tr.append(td);
+        cells[num][c] = { td, input, dem, key };
+        input.addEventListener('focus', () => { lastFocused = input; });
+        input.addEventListener('keydown', e => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          if (graded) { nextNoun(); return; }
+          // move down the column, then to the top of the next column, then check
+          const order = []; for (let n = 0; n < 2; n++) for (let k = 0; k < 4; k++) if (!cells[n][k].input.disabled) order.push(cells[n][k].input);
+          const i = order.indexOf(input);
+          if (i < order.length - 1) order[i + 1].focus(); else check(false);
+        });
+      }
+      $('tbody').append(tr);
+    }
+  })();
+  let lastFocused = null;
+
+  function renderDems() {
+    if (!current) return;
+    const d = DEM[state.dem];
+    for (let c = 0; c < 4; c++) {
+      cells[0][c].dem.textContent = d[current.g][c];
+      cells[1][c].dem.textContent = d.pl[c];
+    }
+  }
+
+  function nextNoun() {
+    graded = false;
+    current = pickNext();
+    $('result').textContent = ''; $('result').className = '';
+    $('check').hidden = $('show').hidden = false; $('next').hidden = true;
+    for (let num = 0; num < 2; num++) for (let c = 0; c < 4; c++) {
+      const cell = cells[num][c];
+      cell.td.className = ''; cell.key.textContent = ''; cell.input.value = ''; cell.input.readOnly = false;
+      const form = current ? current.forms[num * 4 + c] : '';
+      cell.input.disabled = !current || form === '—';
+      cell.input.placeholder = form === '—' ? '—' : '';
+    }
+    $('check').disabled = $('show').disabled = !current;
+    if (!current) {
+      $('noun').textContent = ''; $('gloss').textContent = nouns.length ? 'Select at least one declension and gender.' : '';
+      $('tag').textContent = ''; renderDems(); return;
+    }
+    lastKey = current.key;
+    $('noun').textContent = current.oe;
+    $('gloss').textContent = current.gloss;
+    const s = cs(current);
+    const status = !s ? 'new' : s.level === 0 && s.miss ? `missed ${s.miss}×` : `seen ${s.seen}×`;
+    $('tag').textContent = `${current.decl} · ${GENDERS[current.g]} · ${status}`;
+    renderDems();
+    cells[0][0].input.focus();
+    renderStats();
+  }
+
+  function check(giveUp) {
+    if (!current || graded) return;
+    if (!giveUp && cells.every(col => col.every(c => c.input.disabled || !c.input.value.trim()))) return;
+    graded = true;
+    let right = 0, total = 0;
+    for (let num = 0; num < 2; num++) for (let c = 0; c < 4; c++) {
+      const cell = cells[num][c], form = current.forms[num * 4 + c];
+      cell.input.readOnly = true;
+      if (form === '—') continue;
+      total++;
+      const ok = !giveUp && matches(cell.input.value, form);
+      if (ok) right++;
+      cell.td.className = ok ? 'ok' : 'no';
+      const shown = form.split('/');
+      cell.key.textContent = ok ? (foldOE(cell.input.value) === foldOE(shown[0]) && cell.input.value.normalize('NFC').toLowerCase() === shown[0] ? '' : shown.join(' / '))
+                                : shown.join(' / ');
+      if (!giveUp) {
+        const k = `${current.decl}|${current.g}|${c}|${num}`;
+        const sp = state.spots[k] ||= { miss: 0, tries: 0 };
+        sp.tries++; if (!ok) sp.miss++;
+      }
+    }
+    session.total++;
+    const r = $('result');
+    if (right === total) { session.right++; schedule(current, 'right'); r.textContent = `✓ All ${total} right!`; r.className = 'good'; }
+    else if (!giveUp && right >= total - 1) { schedule(current, 'shaky'); r.textContent = `${right} of ${total} — nearly; it’ll come back soon.`; r.className = 'warn'; }
+    else { schedule(current, 'wrong'); r.textContent = giveUp ? 'Here are the forms — this noun will come back in a few turns.' : `${right} of ${total} — this noun will come back soon.`; r.className = 'bad'; }
+    $('check').hidden = $('show').hidden = true; $('next').hidden = false;
+    $('next').focus();
+    renderStats();
+  }
+
+  // ---------- events ----------
+  $('check').onclick = () => check(false);
+  $('show').onclick = () => check(true);
+  $('next').onclick = nextNoun;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && graded && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); nextNoun(); }
+  });
+  for (const b of $('oekeys').querySelectorAll('button')) {
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', () => {
+      const a = lastFocused;
+      if (!a || a.readOnly || a.disabled) return;
+      const s = a.selectionStart ?? a.value.length, en = a.selectionEnd ?? s;
+      a.value = a.value.slice(0, s) + b.dataset.ch + a.value.slice(en);
+      a.selectionStart = a.selectionEnd = s + b.dataset.ch.length;
+      a.focus();
+    });
+  }
+
+  // For checking the answer key from the console: copy(oeNounForms())
+  window.oeNounForms = () => nouns.map(({ oe, decl, g, forms }) => ({ oe, decl, g, forms }));
+
+  // ---------- stats ----------
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function renderStats() {
+    const el = $('stats');
+    if (!deck.length) { el.innerHTML = ''; return; }
+    let fresh = 0, learning = 0, known = 0;
+    for (const c of deck) { const s = cs(c); if (!s) fresh++; else if (s.level >= 3) known++; else learning++; }
+    const pct = n => (100 * n / deck.length).toFixed(1) + '%';
+    const acc = session.total ? ` · this session ${session.right}/${session.total} perfect` : '';
+    let html = `<div>${deck.length} nouns: <b style="color:var(--good)">${known} known</b> · <b style="color:var(--warn)">${learning} learning</b> · ${fresh} new${acc}</div>
+      <div class="bar"><span style="width:${pct(known)};background:var(--good)"></span><span style="width:${pct(learning)};background:var(--warn)"></span></div>`;
+    const spots = Object.entries(state.spots)
+      .filter(([k, v]) => v.miss > 0 && state.decls.includes(k.split('|')[0]) && state.genders.includes(k.split('|')[1]))
+      .sort((a, b) => (b[1].miss / b[1].tries - a[1].miss / a[1].tries) || (b[1].miss - a[1].miss))
+      .slice(0, 6);
+    if (spots.length) {
+      html += `<div>Weak spots</div><ul class="spots">` + spots.map(([k, v]) => {
+        const [decl, g, c, num] = k.split('|');
+        return `<li><span>${CASES[c].toLowerCase()} ${num === '1' ? 'plural' : 'singular'} · ${esc(decl)} ${GENDERS[g]}</span>
+          <span class="n">${v.miss} of ${v.tries} wrong</span></li>`;
+      }).join('') + `</ul>`;
+    }
+    el.innerHTML = html;
+  }
+})();
+</script>
+</body>
+</html>
